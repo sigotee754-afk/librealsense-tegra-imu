@@ -49,6 +49,7 @@ namespace librealsense
                                                              const std::vector<platform::hid_device_info>& all_hid_infos );
         ds_motion_sensor & get_motion_sensor();
         std::shared_ptr<hid_sensor > get_raw_motion_sensor();
+        bool has_motion_sensor() const { return _motion_module_device_idx.has_value(); }
 
 
     protected:

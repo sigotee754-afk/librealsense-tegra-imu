@@ -150,8 +150,11 @@ namespace librealsense
             hid_ep->get_raw_sensor()->register_metadata(RS2_FRAME_METADATA_FRAME_TIMESTAMP, make_hid_header_parser(&hid_header::timestamp));
         }
         //for FW >=5.16 the scale factor changes to 1000.0 since FW sends 32bit
-        if (_fw_version >= firmware_version( 5, 16, 0, 0))
-            get_raw_motion_sensor()->set_gyro_scale_factor( 10000.0 );
+        if (_fw_version >= firmware_version( 5, 16, 0, 0) && _motion_module_device_idx)
+        {
+            auto raw = get_raw_motion_sensor();
+            if (raw) raw->set_gyro_scale_factor( 10000.0 );
+        }
 #endif
 
     }
@@ -162,6 +165,8 @@ namespace librealsense
 #if defined(__APPLE__)
         throw std::runtime_error("Motion sensors are not supported on macOS");
 #else
+        if (!_motion_module_device_idx)
+            throw std::runtime_error("Motion sensor not available (no HID device found)");
         return dynamic_cast< ds_motion_sensor & >( get_sensor( _motion_module_device_idx.value() ) );
 #endif
     }
@@ -171,6 +176,8 @@ namespace librealsense
 #if defined(__APPLE__)
         return nullptr;
 #else
+        if (!_motion_module_device_idx)
+            return nullptr;
         auto raw_sensor = get_motion_sensor().get_raw_sensor();
         return std::dynamic_pointer_cast< hid_sensor >( raw_sensor );
 #endif
